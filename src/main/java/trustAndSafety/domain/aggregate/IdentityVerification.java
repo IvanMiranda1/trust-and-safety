@@ -1,0 +1,205 @@
+package trustAndSafety.domain.aggregate;
+
+import java.time.Instant;
+import java.util.Objects;
+
+import shared.domain.AggregateRoot;
+import trustAndSafety.domain.enums.DocumentType;
+import trustAndSafety.domain.enums.RejectionReason;
+import trustAndSafety.domain.enums.VerificationStatus;
+import trustAndSafety.domain.events.IdentityVerificationApproved;
+import trustAndSafety.domain.events.IdentityVerificationRejected;
+import trustAndSafety.domain.vo.DateOfBirth;
+import trustAndSafety.domain.vo.DocumentNumber;
+import trustAndSafety.domain.vo.FullName;
+import trustAndSafety.domain.vo.IdentityVerificationId;
+import trustAndSafety.domain.vo.Nationality;
+import trustAndSafety.domain.vo.ParticipantId;
+import trustAndSafety.domain.vo.ProviderReference;
+import trustAndSafety.domain.vo.VerificationUrl;
+import trustAndSafety.domain.vo.VerifiedAt;
+
+public class IdentityVerification extends AggregateRoot {
+
+    private final IdentityVerificationId id;
+
+    private final ParticipantId participantId;
+
+    private ProviderReference providerReference;
+
+    private VerificationUrl verificationUrl;
+
+    private VerificationStatus status;
+
+    private RejectionReason rejectionReason;
+
+    private VerifiedAt verifiedAt;
+
+    private final Instant createdAt;
+
+    private Instant updatedAt;
+
+    private IdentityVerification(
+            IdentityVerificationId id,
+            ParticipantId participantId,
+            Instant createdAt) {
+
+        this.id = Objects.requireNonNull(id);
+
+        this.participantId = Objects.requireNonNull(participantId);
+
+        this.status = VerificationStatus.PENDING;
+
+        this.createdAt = Objects.requireNonNull(createdAt);
+
+        this.updatedAt = createdAt;
+
+    }
+
+    public static IdentityVerification create(
+            IdentityVerificationId id,
+            ParticipantId participantId) {
+
+        return new IdentityVerification(
+                id,
+                participantId,
+                Instant.now());
+    }
+
+    public void submit(ProviderReference providerReference, VerificationUrl verificationUrl) {
+
+        ensureStatus(VerificationStatus.PENDING);
+
+        this.providerReference = Objects.requireNonNull(providerReference);
+        this.verificationUrl = Objects.requireNonNull(verificationUrl);
+
+        this.status = VerificationStatus.SUBMITTED;
+        this.updatedAt = Instant.now();
+    }
+
+    public void markInReview() {
+
+        ensureStatus(VerificationStatus.SUBMITTED);
+
+        this.status = VerificationStatus.IN_REVIEW;
+        this.updatedAt = Instant.now();
+    }
+
+    public void approve(
+            VerifiedAt verifiedAt,
+            FullName fullName,
+            DateOfBirth dateOfBirth,
+            Nationality nationality,
+            DocumentType documentType,
+            DocumentNumber documentNumber) {
+
+        ensureStatus(VerificationStatus.IN_REVIEW);
+
+        this.verifiedAt = verifiedAt;
+
+        this.status = VerificationStatus.APPROVED;
+        this.updatedAt = Instant.now();
+
+        registerEvent(
+                new IdentityVerificationApproved(
+                        id,
+                        participantId,
+                        fullName,
+                        dateOfBirth,
+                        nationality,
+                        documentType,
+                        documentNumber));
+
+    }
+
+    public void reject(RejectionReason reason) {
+
+        ensureStatus(VerificationStatus.IN_REVIEW);
+
+        this.rejectionReason = Objects.requireNonNull(reason);
+
+        this.status = VerificationStatus.REJECTED;
+        this.updatedAt = Instant.now();
+        registerEvent(
+                new IdentityVerificationRejected(
+                        id,
+                        participantId,
+                        reason,
+                        createdAt));
+    }
+
+    public void requireRenewal() {
+
+        ensureStatus(VerificationStatus.APPROVED);
+
+        this.status = VerificationStatus.REQUIRES_RENEWAL;
+        this.updatedAt = Instant.now();
+    }
+
+    public void expire() {
+
+        if (status != VerificationStatus.APPROVED
+                && status != VerificationStatus.REQUIRES_RENEWAL) {
+
+            throw new IllegalStateException(
+                    "Only approved verifications can expire");
+        }
+
+        this.status = VerificationStatus.EXPIRED;
+        this.updatedAt = Instant.now();
+    }
+
+    private void ensureStatus(VerificationStatus expected) {
+
+        if (status != expected) {
+
+            throw new IllegalStateException(
+                    "Expected status %s but was %s"
+                            .formatted(expected, status));
+        }
+    }
+
+    // GETTERS
+    public IdentityVerificationId id() {
+        return id;
+    }
+
+    public ParticipantId participantId() {
+        return participantId;
+    }
+
+    public ProviderReference providerReference() {
+        return providerReference;
+    }
+
+    public VerificationUrl verificationUrl() {
+        return verificationUrl;
+    }
+
+    public VerificationStatus status() {
+        return status;
+    }
+
+    public RejectionReason rejectionReason() {
+        return rejectionReason;
+    }
+
+    public VerifiedAt verifiedAt() {
+        return verifiedAt;
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+}
+
+/**
+ * Approve(VerifiedAt verified) recibe verified como parametro porque didit es
+ * quien procesa y pasa el dato a traves del JSON.
+ * Otra ventaja es que los tests se vuelven mas determiniticos
+ * 
+ */

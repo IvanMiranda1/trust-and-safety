@@ -1,0 +1,28 @@
+package trustAndSafety.domain.enums;
+
+public enum RejectionReason {
+    DOCUMENT_EXPIRED,
+
+    DOCUMENT_INVALID,
+
+    DOCUMENT_UNREADABLE,
+
+    DOCUMENT_NOT_SUPPORTED,
+
+    FACE_MISMATCH,
+
+    SELFIE_MISSING,
+
+    DUPLICATE_IDENTITY,
+
+    UNDERAGE,
+
+    FRAUD_SUSPECTED,
+
+    MANUAL_REVIEW_FAILED,
+
+    INCOMPLETE_INFORMATION,
+
+    OTHER
+
+}
