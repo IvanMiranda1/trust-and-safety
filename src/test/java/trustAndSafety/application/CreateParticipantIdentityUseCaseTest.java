@@ -7,18 +7,17 @@ import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 
+import trustAndSafety.application.command.CreateParticipantIdentityCommand;
 import trustAndSafety.application.useCase.CreateParticipantIdentityUseCase;
 import trustAndSafety.domain.enums.DocumentType;
-import trustAndSafety.domain.events.IdentityVerificationApproved;
 import trustAndSafety.domain.vo.DateOfBirth;
 import trustAndSafety.domain.vo.DocumentNumber;
 import trustAndSafety.domain.vo.FullName;
-import trustAndSafety.domain.vo.IdentityVerificationId;
 import trustAndSafety.domain.vo.Nationality;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ParticipantIdentityId;
 import trustAndSafety.infrastructure.InMemoryParticipantIdentityRepository;
-import trustAndSafety.shared.infrastructure.adapter.FakeIdGenerator;
+import shared.infrastructure.adapter.FakeIdGenerator;
 
 public class CreateParticipantIdentityUseCaseTest {
 
@@ -33,9 +32,7 @@ public class CreateParticipantIdentityUseCaseTest {
                 repository,
                 idGenerator);
 
-        IdentityVerificationApproved event = new IdentityVerificationApproved(
-
-                IdentityVerificationId.of("verification-1"),
+        CreateParticipantIdentityCommand command = new CreateParticipantIdentityCommand(
 
                 ParticipantId.of("participant-1"),
 
@@ -56,7 +53,7 @@ public class CreateParticipantIdentityUseCaseTest {
 
         );
 
-        useCase.execute(event);
+        useCase.execute(command);
 
         assertTrue(
                 repository.findByParticipantId(

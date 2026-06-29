@@ -8,10 +8,10 @@ import trustAndSafety.application.command.InitializeParticipantTrustCommand;
 import trustAndSafety.application.useCase.InitializeParticipantTrustUseCase;
 import trustAndSafety.domain.aggregate.ParticipantTrust;
 import trustAndSafety.domain.enums.TrustLevel;
-import trustAndSafety.domain.events.ParticipantTrustRepository;
+import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
-import trustAndSafety.shared.infrastructure.adapter.FakeIdGenerator;
+import shared.infrastructure.adapter.FakeIdGenerator;
 
 class InitializeParticipantTrustUseCaseTest {
 

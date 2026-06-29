@@ -1,4 +1,4 @@
-package trustAndSafety.application.provider;
+package trustAndSafety.infrastructure.didit.dto;
 
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;

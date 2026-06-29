@@ -5,10 +5,10 @@ import shared.domain.ports.IdGenerator;
 import trustAndSafety.application.command.StartIdentityVerificationCommand;
 import trustAndSafety.application.provider.StartIdentityVerificationResponse;
 import trustAndSafety.application.ports.out.IdentityVerificationProvider;
-import trustAndSafety.application.provider.ProviderVerificationSession;
 import trustAndSafety.domain.aggregate.IdentityVerification;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
 import trustAndSafety.domain.vo.IdentityVerificationId;
+import trustAndSafety.infrastructure.didit.dto.ProviderVerificationSession;
 
 public class StartIdentityVerificationUseCase {
 
@@ -42,11 +42,9 @@ public class StartIdentityVerificationUseCase {
         repository.save(identityVerification);
 
         eventBus.publish(
-                identityVerification.pullDomainEvents()
-        );
+                identityVerification.pullDomainEvents());
         return new StartIdentityVerificationResponse(
-                session.verificationUrl()
-        );
+                session.verificationUrl());
 
     }
 

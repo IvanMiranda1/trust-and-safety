@@ -1,7 +1,7 @@
 package trustAndSafety.application.ports.out;
 
-import trustAndSafety.application.provider.ProviderVerificationSession;
 import trustAndSafety.domain.vo.ParticipantId;
+import trustAndSafety.infrastructure.didit.dto.ProviderVerificationSession;
 
 public interface IdentityVerificationProvider {
 
@@ -9,3 +9,4 @@ public interface IdentityVerificationProvider {
             ParticipantId participantId);
             
 }
+//xd

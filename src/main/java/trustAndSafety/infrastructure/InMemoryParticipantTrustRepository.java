@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import trustAndSafety.domain.aggregate.ParticipantTrust;
-import trustAndSafety.domain.events.ParticipantTrustRepository;
+import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.ParticipantId;
 
 public class InMemoryParticipantTrustRepository

@@ -25,7 +25,7 @@ import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.domain.vo.VerifiedAt;
 import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
-import trustAndSafety.shared.infrastructure.adapter.FakeClock;
+import shared.infrastructure.adapter.FakeClock;
 
 class ProcessProviderVerificationResultUseCaseTest {
 
@@ -57,7 +57,6 @@ class ProcessProviderVerificationResultUseCaseTest {
                 ProviderReference.of("didit:req-123"),
                 VerificationUrl.of("https://didit.com"));
 
-        verification.markInReview();
 
         repository.save(verification);
 

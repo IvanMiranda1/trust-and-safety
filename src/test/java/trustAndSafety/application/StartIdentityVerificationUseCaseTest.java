@@ -16,8 +16,8 @@ import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
-import trustAndSafety.shared.infrastructure.adapter.FakeIdGenerator;
-import trustAndSafety.shared.infrastructure.adapter.FakeIdentityVerificationProvider;
+import shared.infrastructure.adapter.FakeIdGenerator;
+import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 
 public class StartIdentityVerificationUseCaseTest {
     @Test

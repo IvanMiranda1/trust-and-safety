@@ -77,14 +77,16 @@ public class IdentityVerification extends AggregateRoot {
         this.updatedAt = Instant.now();
     }
 
-    public void markInReview() {
-
-        ensureStatus(VerificationStatus.SUBMITTED);
-
-        this.status = VerificationStatus.IN_REVIEW;
-        this.updatedAt = Instant.now();
-    }
-
+    /*
+     * public void markInReview() {
+     * 
+     * ensureStatus(VerificationStatus.SUBMITTED);
+     * 
+     * this.status = VerificationStatus.IN_REVIEW;
+     * this.updatedAt = Instant.now();
+     * }
+     */
+    
     public void approve(
             VerifiedAt verifiedAt,
             FullName fullName,
@@ -93,7 +95,7 @@ public class IdentityVerification extends AggregateRoot {
             DocumentType documentType,
             DocumentNumber documentNumber) {
 
-        ensureStatus(VerificationStatus.IN_REVIEW);
+        ensureStatus(VerificationStatus.SUBMITTED);
 
         this.verifiedAt = verifiedAt;
 

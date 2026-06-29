@@ -3,7 +3,7 @@ package trustAndSafety.application.useCase;
 import shared.domain.ports.IdGenerator;
 import trustAndSafety.application.command.InitializeParticipantTrustCommand;
 import trustAndSafety.domain.aggregate.ParticipantTrust;
-import trustAndSafety.domain.events.ParticipantTrustRepository;
+import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.ParticipantTrustId;
 
 public class InitializeParticipantTrustUseCase {

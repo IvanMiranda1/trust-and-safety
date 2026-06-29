@@ -1,10 +1,10 @@
-package trustAndSafety.shared.infrastructure.adapter;
+package shared.infrastructure.adapter;
 
 import trustAndSafety.application.ports.out.IdentityVerificationProvider;
-import trustAndSafety.application.provider.ProviderVerificationSession;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
+import trustAndSafety.infrastructure.didit.dto.ProviderVerificationSession;
 
 public class FakeIdentityVerificationProvider implements IdentityVerificationProvider {
 

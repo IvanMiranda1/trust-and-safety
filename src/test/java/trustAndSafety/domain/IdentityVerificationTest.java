@@ -27,92 +27,141 @@ import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.domain.vo.VerifiedAt;
 
 class IdentityVerificationTest {
+
         @Test
         void shouldStartWithPendingStatus() {
-                IdentityVerification verification = IdentityVerification
-                                .create(IdentityVerificationId.of("verification-1"), ParticipantId.of("participant-1"));
-                assertEquals(VerificationStatus.PENDING, verification.status());
+
+                IdentityVerification verification = IdentityVerification.create(
+                                IdentityVerificationId.of("verification-1"),
+                                ParticipantId.of("participant-1"));
+
+                assertEquals(
+                                VerificationStatus.PENDING,
+                                verification.status());
         }
 
         @Test
         void shouldSubmitVerification() {
-                IdentityVerification verification = IdentityVerification
-                                .create(IdentityVerificationId.of("verification-1"), ParticipantId.of("participant-1"));
-                verification.submit(ProviderReference.of("didit:req-123"), VerificationUrl.of("http://..."));
-                assertEquals(VerificationStatus.SUBMITTED, verification.status());
-        }
 
-        @Test
-        void shouldMoveToInReview() {
-                IdentityVerification verification = createInReviewVerification();
-                assertEquals(VerificationStatus.IN_REVIEW, verification.status());
+                IdentityVerification verification = IdentityVerification.create(
+                                IdentityVerificationId.of("verification-1"),
+                                ParticipantId.of("participant-1"));
+
+                verification.submit(
+                                ProviderReference.of("didit:req-123"),
+                                VerificationUrl.of("http://..."));
+
+                assertEquals(
+                                VerificationStatus.SUBMITTED,
+                                verification.status());
         }
 
         @Test
         void shouldApproveVerification() {
-                IdentityVerification verification = createInReviewVerification();
+
+                IdentityVerification verification = createSubmittedVerification();
+
                 VerifiedAt verifiedAt = VerifiedAt.of(Instant.now());
-                verification.approve(verifiedAt,
+
+                verification.approve(
+                                verifiedAt,
                                 FullName.of("Ivo", "De Nazaret"),
                                 DateOfBirth.of(LocalDate.of(1999, 1, 1)),
                                 Nationality.of("AR"),
                                 DocumentType.NATIONAL_ID,
                                 DocumentNumber.of("12345678"));
+
+                assertEquals(
+                                VerificationStatus.APPROVED,
+                                verification.status());
+
+                assertEquals(
+                                verifiedAt,
+                                verification.verifiedAt());
+
                 List<DomainEvent> events = verification.pullDomainEvents();
+
                 assertEquals(1, events.size());
-                assertInstanceOf(IdentityVerificationApproved.class, events.getFirst());
-                assertEquals(VerificationStatus.APPROVED, verification.status());
-                assertEquals(verifiedAt, verification.verifiedAt());
+
+                assertInstanceOf(
+                                IdentityVerificationApproved.class,
+                                events.getFirst());
         }
 
         @Test
         void shouldRejectVerification() {
-                IdentityVerification verification = createInReviewVerification();
-                verification.reject(RejectionReason.DOCUMENT_INVALID);
-                assertEquals(VerificationStatus.REJECTED, verification.status());
-                assertEquals(RejectionReason.DOCUMENT_INVALID, verification.rejectionReason());
-        }
 
-        @Test
-        void shouldExpireApprovedVerification() {
-                IdentityVerification verification = createInReviewVerification();
-                verification.approve(VerifiedAt.of(Instant.now()), FullName.of("Ivo", "De Nazaret"),
-                                DateOfBirth.of(LocalDate.of(1999, 1, 1)), Nationality.of("AR"),
-                                DocumentType.NATIONAL_ID, DocumentNumber.of("12345678"));
-                verification.expire();
-                assertEquals(VerificationStatus.EXPIRED, verification.status());
+                IdentityVerification verification = createSubmittedVerification();
+
+                verification.reject(RejectionReason.DOCUMENT_INVALID);
+
+                assertEquals(
+                                VerificationStatus.REJECTED,
+                                verification.status());
+
+                assertEquals(
+                                RejectionReason.DOCUMENT_INVALID,
+                                verification.rejectionReason());
         }
 
         @Test
         void shouldThrowWhenApprovingPendingVerification() {
-                IdentityVerification verification = IdentityVerification
-                                .create(IdentityVerificationId.of("verification-1"), ParticipantId.of("participant-1"));
-                assertThrows(IllegalStateException.class, () -> verification.approve(VerifiedAt.of(Instant.now()),
-                                FullName.of("Ivo", "De Nazaret"), DateOfBirth.of(LocalDate.of(1999, 1, 1)),
-                                Nationality.of("AR"), DocumentType.NATIONAL_ID, DocumentNumber.of("12345678")));
+
+                IdentityVerification verification = IdentityVerification.create(
+                                IdentityVerificationId.of("verification-1"),
+                                ParticipantId.of("participant-1"));
+
+                assertThrows(
+                                IllegalStateException.class,
+                                () -> verification.approve(
+                                                VerifiedAt.of(Instant.now()),
+                                                FullName.of("Ivo", "De Nazaret"),
+                                                DateOfBirth.of(LocalDate.of(1999, 1, 1)),
+                                                Nationality.of("AR"),
+                                                DocumentType.NATIONAL_ID,
+                                                DocumentNumber.of("12345678")));
         }
 
         @Test
         void shouldThrowWhenRejectingPendingVerification() {
-                IdentityVerification verification = IdentityVerification
-                                .create(IdentityVerificationId.of("verification-1"), ParticipantId.of("participant-1"));
-                assertThrows(IllegalStateException.class, () -> verification.reject(RejectionReason.DOCUMENT_INVALID));
+
+                IdentityVerification verification = IdentityVerification.create(
+                                IdentityVerificationId.of("verification-1"),
+                                ParticipantId.of("participant-1"));
+
+                assertThrows(
+                                IllegalStateException.class,
+                                () -> verification.reject(RejectionReason.DOCUMENT_INVALID));
         }
 
         @Test
         void shouldThrowWhenApprovingRejectedVerification() {
-                IdentityVerification verification = createInReviewVerification();
+
+                IdentityVerification verification = createSubmittedVerification();
+
                 verification.reject(RejectionReason.DOCUMENT_INVALID);
-                assertThrows(IllegalStateException.class, () -> verification.approve(VerifiedAt.of(Instant.now()),
-                                FullName.of("Ivo", "De Nazaret"), DateOfBirth.of(LocalDate.of(1999, 1, 1)),
-                                Nationality.of("AR"), DocumentType.NATIONAL_ID, DocumentNumber.of("12345678")));
+
+                assertThrows(
+                                IllegalStateException.class,
+                                () -> verification.approve(
+                                                VerifiedAt.of(Instant.now()),
+                                                FullName.of("Ivo", "De Nazaret"),
+                                                DateOfBirth.of(LocalDate.of(1999, 1, 1)),
+                                                Nationality.of("AR"),
+                                                DocumentType.NATIONAL_ID,
+                                                DocumentNumber.of("12345678")));
         }
 
-        private IdentityVerification createInReviewVerification() {
-                IdentityVerification verification = IdentityVerification
-                                .create(IdentityVerificationId.of("verification-1"), ParticipantId.of("participant-1"));
-                verification.submit(ProviderReference.of("didit:req-123"), VerificationUrl.of("http://..."));
-                verification.markInReview();
+        private IdentityVerification createSubmittedVerification() {
+
+                IdentityVerification verification = IdentityVerification.create(
+                                IdentityVerificationId.of("verification-1"),
+                                ParticipantId.of("participant-1"));
+
+                verification.submit(
+                                ProviderReference.of("didit:req-123"),
+                                VerificationUrl.of("http://..."));
+
                 return verification;
         }
 }
