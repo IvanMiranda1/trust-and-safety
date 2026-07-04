@@ -18,8 +18,6 @@ import trustAndSafety.domain.events.IdentityVerificationApproved;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
 import trustAndSafety.domain.repositorys.ParticipantIdentityRepository;
 import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
-import trustAndSafety.domain.vo.ProviderReference;
-import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
 import trustAndSafety.infrastructure.InMemoryParticipantIdentityRepository;
 import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
