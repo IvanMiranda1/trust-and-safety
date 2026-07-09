@@ -20,7 +20,6 @@ public class InMemoryEventBus implements EventBus {
             publishedEvents.add(event);
             dispatch(event);
         }
-        publishedEvents.addAll(events);
     }
 
     public <T extends DomainEvent> void register(Class<T> eventType, DomainEventHandler<T> handler) {

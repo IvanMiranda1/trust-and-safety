@@ -17,7 +17,7 @@ public record ProviderVerificationResult(
     Nationality nationality,
     DocumentType documentType,
     DocumentNumber documentNumber,
-    RejectionReason rejectionReason
+    RejectionReason rejectionReason//
 ) {
     
 }

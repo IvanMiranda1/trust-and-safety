@@ -116,7 +116,7 @@ public class IdentityVerification extends AggregateRoot {
 
     public void reject(RejectionReason reason) {
 
-        ensureStatus(VerificationStatus.IN_REVIEW);
+        ensureStatus(VerificationStatus.SUBMITTED);
 
         this.rejectionReason = Objects.requireNonNull(reason);
 

@@ -20,51 +20,73 @@ import shared.infrastructure.adapter.FakeIdGenerator;
 import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 
 public class StartIdentityVerificationUseCaseTest {
+
     @Test
     void shouldStartIdentityVerification() {
 
         // Arrange
-        IdentityVerificationRepository repository = new InMemoryIdentityVerificationRepository();
-        
-        FakeIdGenerator idGenerator = new FakeIdGenerator("verification-1");
+        IdentityVerificationRepository repository =
+                new InMemoryIdentityVerificationRepository();
 
-        FakeIdentityVerificationProvider provider = new FakeIdentityVerificationProvider(
-                ProviderReference.of("didit:req-123"),
-                VerificationUrl.of("https://didit.com/session/123"));
-        
-        InMemoryEventBus eventBus = new InMemoryEventBus();
+        FakeIdGenerator idGenerator =
+                new FakeIdGenerator("verification-1");
 
-        StartIdentityVerificationUseCase startVerificationUSeCase = new StartIdentityVerificationUseCase(
-                repository,
-                idGenerator,
-                provider,
-                eventBus);
+        
+
+        FakeIdentityVerificationProvider provider =
+                new FakeIdentityVerificationProvider(
+
+                        ProviderReference.of("didit:req-123"),
+
+                        VerificationUrl.of("https://didit.com/session/123"));
+
+        InMemoryEventBus eventBus =
+                new InMemoryEventBus();
+
+        StartIdentityVerificationUseCase startVerificationUseCase =
+                new StartIdentityVerificationUseCase(
+                        repository,
+                        idGenerator,
+                        provider,
+                        eventBus);
 
         // Act
-        ParticipantId participantId = ParticipantId.of("participant-1");
+        ParticipantId participantId =
+                ParticipantId.of("participant-1");
 
-        StartIdentityVerificationResponse response = startVerificationUSeCase.execute(
-                new StartIdentityVerificationCommand(
-                        participantId));
+        StartIdentityVerificationResponse response =
+                startVerificationUseCase.execute(
+                        new StartIdentityVerificationCommand(
+                                participantId));
 
         // Assert
-        IdentityVerification verification = repository.findById(IdentityVerificationId.of("verification-1"))
-                .orElse(null);
+        IdentityVerification verification =
+                repository.findById(
+                                IdentityVerificationId.of("verification-1"))
+                        .orElse(null);
 
         assertEquals(
                 VerificationStatus.SUBMITTED,
                 verification.status());
+
         assertEquals(
                 ProviderReference.of("didit:req-123"),
                 verification.providerReference());
+
         assertEquals(
                 VerificationUrl.of("https://didit.com/session/123"),
                 verification.verificationUrl());
+
         assertEquals(
                 IdentityVerificationId.of("verification-1"),
                 verification.id());
+
         assertEquals(
                 participantId,
                 verification.participantId());
-        }
+
+        assertEquals(
+                VerificationUrl.of("https://didit.com/session/123"),
+                response.verificationUrl());
+    }
 }

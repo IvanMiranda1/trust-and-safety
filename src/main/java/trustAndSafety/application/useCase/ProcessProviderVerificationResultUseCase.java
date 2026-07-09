@@ -3,6 +3,7 @@ package trustAndSafety.application.useCase;
 import shared.application.ports.EventBus;
 import shared.domain.ports.Clock;
 import trustAndSafety.application.command.ProcessProviderVerificationResultCommand;
+import trustAndSafety.application.ports.out.IdentityVerificationProvider;
 import trustAndSafety.application.provider.ProviderVerificationResult;
 import trustAndSafety.domain.aggregate.IdentityVerification;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
@@ -15,20 +16,24 @@ public class ProcessProviderVerificationResultUseCase {
         private final IdentityVerificationRepository repository;
         private final Clock clock;
         private final EventBus eventBus;
+        private final IdentityVerificationProvider identityVerificationProvider;
 
         public ProcessProviderVerificationResultUseCase(
                         IdentityVerificationRepository repository,
                         Clock clock,
-                        EventBus eventBus) {
+                        EventBus eventBus,
+                        IdentityVerificationProvider identityVerificationProvider) {
 
                 this.repository = repository;
                 this.clock = clock;
                 this.eventBus = eventBus;
+                this.identityVerificationProvider = identityVerificationProvider;
         }
 
         public void execute(ProcessProviderVerificationResultCommand command) {
 
-                ProviderVerificationResult result = command.result();
+                ProviderVerificationResult result = identityVerificationProvider.retrieveVerificationResult(
+                                command.providerReference());
 
                 IdentityVerification verification = repository
                                 .findByProviderReference(result.providerReference())
@@ -56,7 +61,7 @@ public class ProcessProviderVerificationResultUseCase {
                         case REJECTED -> verification.reject(
                                         result.rejectionReason());
 
-                        //case IN_REVIEW -> verification.markInReview();
+                        // case IN_REVIEW -> verification.markInReview();
 
                         default -> {
                                 return;
@@ -72,34 +77,44 @@ public class ProcessProviderVerificationResultUseCase {
 }
 
 /**
- * Flujo:
- *
  * Didit
+ * 
  * ↓
+ * 
  * Webhook
+ * (sessionId + status)
+ * 
  * ↓
- * DiditWebhookController
+ * 
+ * Controller
+ * 
  * ↓
- * DiditWebhookTranslator
- * ↓
- * ProviderVerificationResult
- * ↓
+ * 
  * ProcessProviderVerificationResultUseCase
+ * 
  * ↓
- * IdentityVerificationRepository.findByProviderReference()
+ * 
+ * IdentityVerificationProvider
+ * retrieveVerificationResult()
+ * 
  * ↓
- * IdentityVerification
+ * 
+ * DiditApiClient
+ * GET /decision
+ * 
  * ↓
- * approve()
- * o
- * reject()
+ * 
+ * DiditDecisionResponse
+ * 
  * ↓
- * registerEvent()
+ * 
+ * ProviderVerificationResult
+ * 
  * ↓
- * repository.save()
- * ↓
- * eventBus.publish()
+ * 
+ * Dominio
  *
+ * ---
  *
  * Responsabilidades:
  *
@@ -146,7 +161,8 @@ public class ProcessProviderVerificationResultUseCase {
  * El cambio que ocurre previamente dentro de Infrastructure
  * es el translator, pieza que cambiaría según el proveedor.
  * 
- * Por ejemplo, con Didit: serian DiditWebhookController y DiditWebhookTranslator
+ * Por ejemplo, con Didit: serian DiditWebhookController y
+ * DiditWebhookTranslator
  * 
  * Webhook JSON
  * ↓

@@ -26,11 +26,13 @@ import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.domain.vo.VerifiedAt;
 import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
 import shared.infrastructure.adapter.FakeClock;
+import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 
 class ProcessProviderVerificationResultUseCaseTest {
 
     @Test
     void should_approve_identity_verification() {
+        //Arrange
 
         InMemoryIdentityVerificationRepository repository =
                 new InMemoryIdentityVerificationRepository();
@@ -41,24 +43,6 @@ class ProcessProviderVerificationResultUseCaseTest {
 
         InMemoryEventBus eventBus =
                 new InMemoryEventBus();
-
-        ProcessProviderVerificationResultUseCase useCase =
-                new ProcessProviderVerificationResultUseCase(
-                        repository,
-                        clock,
-                        eventBus);
-
-        IdentityVerification verification =
-                IdentityVerification.create(
-                        IdentityVerificationId.of("verification-1"),
-                        ParticipantId.of("participant-1"));
-
-        verification.submit(
-                ProviderReference.of("didit:req-123"),
-                VerificationUrl.of("https://didit.com"));
-
-
-        repository.save(verification);
 
         ProviderVerificationResult result =
                 new ProviderVerificationResult(
@@ -82,9 +66,36 @@ class ProcessProviderVerificationResultUseCaseTest {
 
                 );
 
+        FakeIdentityVerificationProvider provider =
+                new FakeIdentityVerificationProvider(
+
+                        ProviderReference.of("didit:req-123"),
+
+                        VerificationUrl.of("https://didit.com"),
+
+                        result);
+
+        ProcessProviderVerificationResultUseCase useCase =
+                new ProcessProviderVerificationResultUseCase(
+                        repository,
+                        clock,
+                        eventBus,
+                        provider);
+
+        IdentityVerification verification =
+                IdentityVerification.create(
+                        IdentityVerificationId.of("verification-1"),
+                        ParticipantId.of("participant-1"));
+
+        verification.submit(
+                ProviderReference.of("didit:req-123"),
+                VerificationUrl.of("https://didit.com"));
+
+        repository.save(verification);
+
         ProcessProviderVerificationResultCommand command =
                 new ProcessProviderVerificationResultCommand(
-                        result);
+                        ProviderReference.of("didit:req-123"));
 
         useCase.execute(command);
 
@@ -101,6 +112,10 @@ class ProcessProviderVerificationResultUseCaseTest {
                 VerifiedAt.of(clock.now()),
                 updated.verifiedAt());
 
+
+        eventBus.publishedEvents()
+        .forEach(System.out::println);
+
         assertEquals(
                 1,
                 eventBus.publishedEvents().size());
@@ -108,7 +123,5 @@ class ProcessProviderVerificationResultUseCaseTest {
         assertInstanceOf(
                 IdentityVerificationApproved.class,
                 eventBus.publishedEvents().get(0));
-
     }
-
 }

@@ -39,7 +39,27 @@ class TrustAndSafetyApplicationIntegrationTest {
         FakeIdGenerator fakeIdGenerator = new FakeIdGenerator();
         ProviderReference providerReference = ProviderReference.of("provider-ref-1");
         VerificationUrl verificationUrl = VerificationUrl.of("https://didit.com/session/1");
-        FakeIdentityVerificationProvider fakeIdentityVerificationProvider = new FakeIdentityVerificationProvider(providerReference, verificationUrl);
+        ProviderVerificationResult providerVerificationResult =
+            new ProviderVerificationResult(
+
+                    providerReference,
+
+                    ProviderVerificationStatus.APPROVED,
+
+                    "Ivo",
+
+                    "De Nazaret",
+
+                    LocalDate.of(1998, 1, 1),
+
+                    Nationality.of("AR"),
+
+                    DocumentType.NATIONAL_ID,
+
+                    DocumentNumber.of("12345678"),
+
+                    null);
+        FakeIdentityVerificationProvider fakeIdentityVerificationProvider = new FakeIdentityVerificationProvider(providerReference, verificationUrl, providerVerificationResult);
 
         @BeforeEach
         void setUp() {
@@ -64,28 +84,12 @@ class TrustAndSafetyApplicationIntegrationTest {
                 assertNotNull(response.verificationUrl());
 
                 // 3 - Simulamos el webhook aprobado
-                ProviderVerificationResult result = new ProviderVerificationResult(
+                ProviderReference providerReference = ProviderReference.of("provider-ref-1");
 
-                                ProviderReference.of("provider-ref-1"),
-
-                                ProviderVerificationStatus.APPROVED,
-
-                                "Ivo",
-                                "De Nazaret",
-
-                                LocalDate.of(2000, 1, 1),
-
-                                Nationality.of("AR"),
-
-                                DocumentType.NATIONAL_ID,
-
-                                DocumentNumber.of("12345678"),
-
-                                null);
 
                 application.processProviderVerificationResultUseCase()
                                 .execute(
-                                                new ProcessProviderVerificationResultCommand(result));
+                                                new ProcessProviderVerificationResultCommand(providerReference));
 
                 // 4 - Assert IdentityVerification
 

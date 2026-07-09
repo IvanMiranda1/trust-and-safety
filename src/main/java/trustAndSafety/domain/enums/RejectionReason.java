@@ -23,6 +23,8 @@ public enum RejectionReason {
 
     INCOMPLETE_INFORMATION,
 
+    UNKNOWN,
+
     OTHER
 
 }

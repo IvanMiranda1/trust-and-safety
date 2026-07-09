@@ -49,11 +49,13 @@ public class ApplicationConfiguration {
     ProcessProviderVerificationResultUseCase processProviderVerificationResultUseCase(
             IdentityVerificationRepository repository,
             Clock clock,
-            EventBus eventBus) {
+            EventBus eventBus,
+            IdentityVerificationProvider identityVerificationProvider) {
         return new ProcessProviderVerificationResultUseCase(
                 repository,
                 clock,
-                eventBus);
+                eventBus,
+                identityVerificationProvider);
     }
 
     @Bean

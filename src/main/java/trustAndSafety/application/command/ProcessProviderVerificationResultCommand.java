@@ -1,7 +1,8 @@
 package trustAndSafety.application.command;
 
-import trustAndSafety.application.provider.ProviderVerificationResult;
+
+import trustAndSafety.domain.vo.ProviderReference;
 
 public record ProcessProviderVerificationResultCommand(
-    ProviderVerificationResult result
+    ProviderReference providerReference
 ) {}

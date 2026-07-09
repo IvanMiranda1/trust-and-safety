@@ -1,7 +1,5 @@
 package trustAndSafety.bootstrap;
 
-import java.time.Instant;
-import java.time.LocalDate;
 
 import shared.domain.ports.Clock;
 import shared.domain.ports.IdGenerator;
@@ -88,7 +86,8 @@ public final class TestApplicationFactory {
                 new ProcessProviderVerificationResultUseCase(
                         identityVerificationRepository,
                         clock,
-                        eventBus);
+                        eventBus,
+                        provider);
 
         this.initializeParticipantTrustUseCase =
                 new InitializeParticipantTrustUseCase(
