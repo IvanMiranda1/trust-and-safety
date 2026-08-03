@@ -8,7 +8,8 @@ logging:
     console: "%clr(%d{HH:mm:ss.SSS}){green} %clr(%-5level){yellow} %clr(%logger{36}){cyan} - %msg%n"
 
 didit:
-  api-key: ***REMOVED_API_KEY***
-  workflow-id: ***REMOVED_WORKFLOW_ID***
+  api-key: ${DIDIT_API_KEY}
+  workflow-id: ${DIDIT_WORKFLOW_ID}
   base-url: https://verification.didit.me
-  callback: https://example.com/callback
+  callback-url: https://example.com/callback
+  webhook-secret: ${DIDIT_WEBHOOK_SECRET}

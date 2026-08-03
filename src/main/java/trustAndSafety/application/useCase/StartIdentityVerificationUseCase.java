@@ -6,33 +6,51 @@ import trustAndSafety.application.command.StartIdentityVerificationCommand;
 import trustAndSafety.application.provider.StartIdentityVerificationResponse;
 import trustAndSafety.application.ports.out.IdentityVerificationProvider;
 import trustAndSafety.domain.aggregate.IdentityVerification;
+import trustAndSafety.domain.aggregate.ParticipantTrust;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
+import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.IdentityVerificationId;
+import trustAndSafety.domain.vo.ParticipantId;
+import trustAndSafety.domain.vo.ParticipantTrustId;
 import trustAndSafety.infrastructure.didit.dto.ProviderVerificationSession;
 
 public class StartIdentityVerificationUseCase {
 
     private final IdentityVerificationRepository repository;
+    private final ParticipantTrustRepository participantTrustRepository;
     private final IdGenerator idGenerator;
     private final IdentityVerificationProvider identityVerificationProvider;
     private final EventBus eventBus;
 
-    public StartIdentityVerificationUseCase(IdentityVerificationRepository repository, IdGenerator idGenerator,
-            IdentityVerificationProvider identityVerificationProvider, EventBus eventBus) {
+    public StartIdentityVerificationUseCase(
+            IdentityVerificationRepository repository,
+            ParticipantTrustRepository participantTrustRepository,
+            IdGenerator idGenerator,
+            IdentityVerificationProvider identityVerificationProvider,
+            EventBus eventBus) {
+
         this.repository = repository;
+        this.participantTrustRepository = participantTrustRepository;
         this.idGenerator = idGenerator;
         this.identityVerificationProvider = identityVerificationProvider;
         this.eventBus = eventBus;
     }
 
-    public StartIdentityVerificationResponse execute(StartIdentityVerificationCommand command) {
-        IdentityVerificationId id = IdentityVerificationId.of(idGenerator.generate());
+    public StartIdentityVerificationResponse execute(
+            StartIdentityVerificationCommand command) {
 
-        ProviderVerificationSession session = identityVerificationProvider
-                .startVerification(command.participantId());
+        ensureParticipantTrustExists(command.participantId());
 
-        IdentityVerification identityVerification = IdentityVerification
-                .create(id,
+        IdentityVerificationId id =
+                IdentityVerificationId.of(idGenerator.generate());
+
+        ProviderVerificationSession session =
+                identityVerificationProvider.startVerification(
+                        command.participantId());
+
+        IdentityVerification identityVerification =
+                IdentityVerification.create(
+                        id,
                         command.participantId());
 
         identityVerification.submit(
@@ -43,11 +61,27 @@ public class StartIdentityVerificationUseCase {
 
         eventBus.publish(
                 identityVerification.pullDomainEvents());
+
         return new StartIdentityVerificationResponse(
                 session.verificationUrl());
-
     }
 
+    private void ensureParticipantTrustExists(
+            ParticipantId participantId) {
+
+        if (participantTrustRepository
+                .findByParticipantId(participantId)
+                .isPresent()) {
+            return;
+        }
+
+        ParticipantTrust participantTrust =
+                ParticipantTrust.create(
+                        ParticipantTrustId.of(idGenerator.generate().toString()),
+                        participantId);
+
+        participantTrustRepository.save(participantTrust);
+    }
 }
 /**
  * Flujo:

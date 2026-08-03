@@ -43,8 +43,7 @@ public class CreateParticipantIdentityUseCaseTest {
                 DateOfBirth.of(
                         LocalDate.of(1998, 1, 1)),
 
-                Nationality.of(
-                        "AR"),
+                Nationality.of("ARG"),
 
                 DocumentType.NATIONAL_ID,
 
@@ -80,7 +79,7 @@ public class CreateParticipantIdentityUseCaseTest {
                 participantIdentity.dateOfBirth());
 
         assertEquals(
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 participantIdentity.nationality());
 
         assertEquals(

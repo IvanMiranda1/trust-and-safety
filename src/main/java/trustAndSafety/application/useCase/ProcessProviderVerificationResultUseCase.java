@@ -59,9 +59,10 @@ public class ProcessProviderVerificationResultUseCase {
                                         result.documentNumber());
 
                         case REJECTED -> verification.reject(
-                                        result.rejectionReason());
+                                        result.rejectionReasons());
 
-                        // case IN_REVIEW -> verification.markInReview();
+                        case IN_REVIEW -> verification.markInReview(
+                                        result.rejectionReasons());
 
                         default -> {
                                 return;

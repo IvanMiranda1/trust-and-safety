@@ -48,7 +48,7 @@ public class ParticipantIdentity {
 
         this.fullName = Objects.requireNonNull(fullName);
         this.dateOfBirth = Objects.requireNonNull(dateOfBirth);
-        this.nationality = Objects.requireNonNull(nationality);
+        this.nationality = nationality;
         this.documentType = Objects.requireNonNull(documentType);
         this.documentNumber = Objects.requireNonNull(documentNumber);
 

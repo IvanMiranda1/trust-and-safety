@@ -5,6 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan
+
 public class TrustAndSafetyApplication {
 
     public static void main(String[] args) {
@@ -14,4 +15,3 @@ public class TrustAndSafetyApplication {
     }
 
 }
-

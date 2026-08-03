@@ -7,6 +7,7 @@ import trustAndSafety.domain.events.IdentityVerificationApproved;
 
 public class UpgradeTrustLevelOnVerificationApprovedHandler
         implements DomainEventHandler<IdentityVerificationApproved> {
+            
     public final UpgradeTrustLevelUseCase useCase;
 
     public UpgradeTrustLevelOnVerificationApprovedHandler(UpgradeTrustLevelUseCase useCase) {

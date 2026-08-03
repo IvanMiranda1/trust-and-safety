@@ -11,11 +11,13 @@ import trustAndSafety.application.useCase.StartIdentityVerificationUseCase;
 import trustAndSafety.domain.aggregate.IdentityVerification;
 import trustAndSafety.domain.enums.VerificationStatus;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
+import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.IdentityVerificationId;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
+import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
 import shared.infrastructure.adapter.FakeIdGenerator;
 import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 
@@ -27,6 +29,9 @@ public class StartIdentityVerificationUseCaseTest {
         // Arrange
         IdentityVerificationRepository repository =
                 new InMemoryIdentityVerificationRepository();
+        
+        ParticipantTrustRepository trustRepository =
+                new InMemoryParticipantTrustRepository();
 
         FakeIdGenerator idGenerator =
                 new FakeIdGenerator("verification-1");
@@ -46,6 +51,7 @@ public class StartIdentityVerificationUseCaseTest {
         StartIdentityVerificationUseCase startVerificationUseCase =
                 new StartIdentityVerificationUseCase(
                         repository,
+                        trustRepository,
                         idGenerator,
                         provider,
                         eventBus);

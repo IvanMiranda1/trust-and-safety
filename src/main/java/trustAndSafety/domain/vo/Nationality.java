@@ -3,19 +3,19 @@ package trustAndSafety.domain.vo;
 import java.util.Objects;
 
 public final class Nationality {
-    private final String isoCode; // isoAlpha2
+    private final String isoCode; // isoAlpha3 
 
     private Nationality(String isoCode) {
         String normalized = Objects.requireNonNull(isoCode).trim().toUpperCase();
-        if (normalized.length() != 2) {
+        if (normalized.length() != 3) {
             throw new IllegalArgumentException(
-                    "Nationality must be a valid ISO Alpha-2 code");
+                    "Nationality must be a valid ISO Alpha-3 code");
         }
         this.isoCode = normalized;
     }
 
-    public static Nationality of(String isoAlpha2) {
-        return new Nationality(isoAlpha2);
+    public static Nationality of(String isoAlpha3) {
+        return new Nationality(isoAlpha3);
     }
 
     public String value() {

@@ -26,7 +26,7 @@ public class ParticipantIdentityTest {
                 ParticipantId.of("participant-1"),
                 FullName.of("Ivo", "De Nazaret"),
                 DateOfBirth.of(LocalDate.of(1995, 5, 10)),
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 DocumentType.NATIONAL_ID,
                 DocumentNumber.of("12345678"));
 
@@ -47,7 +47,7 @@ public class ParticipantIdentityTest {
                 participantIdentity.dateOfBirth());
 
         assertEquals(
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 participantIdentity.nationality());
 
         assertEquals(
@@ -67,7 +67,7 @@ public class ParticipantIdentityTest {
                 ParticipantId.of("participant-1"),
                 FullName.of("Ivo", "De Nazaret"),
                 DateOfBirth.of(LocalDate.of(1995, 5, 10)),
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 DocumentType.NATIONAL_ID,
                 DocumentNumber.of("12345678"));
 
@@ -90,7 +90,7 @@ public class ParticipantIdentityTest {
                 ParticipantId.of("participant-1"),
                 FullName.of("Ivo", "De Nazaret"),
                 DateOfBirth.of(LocalDate.of(1995, 5, 10)),
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 DocumentType.NATIONAL_ID,
                 DocumentNumber.of("12345678"));
 
@@ -133,7 +133,7 @@ public class ParticipantIdentityTest {
                 ParticipantId.of("participant-1"),
                 FullName.of("Ivo", "De Nazaret"),
                 DateOfBirth.of(LocalDate.of(1995, 5, 10)),
-                Nationality.of("AR"),
+                Nationality.of("ARG"),
                 DocumentType.NATIONAL_ID,
                 DocumentNumber.of("12345678"));
 

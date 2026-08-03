@@ -13,10 +13,10 @@ public class NationalityTest {
     void shouldCreateNationality() {
 
         Nationality nationality = Nationality.of(
-                "AR");
+                "ARG");
 
         assertEquals(
-                "AR",
+                "ARG",
                 nationality.value());
     }
 
@@ -24,10 +24,10 @@ public class NationalityTest {
     void shouldNormalizeIsoCode() {
 
         Nationality nationality = Nationality.of(
-                "ar");
+                "arG");
 
         assertEquals(
-                "AR",
+                "ARG",
                 nationality.value());
     }
 
@@ -35,20 +35,20 @@ public class NationalityTest {
     void shouldTrimIsoCode() {
 
         Nationality nationality = Nationality.of(
-                " ar ");
+                " arg ");
 
         assertEquals(
-                "AR",
+                "ARG",
                 nationality.value());
     }
 
-    @Test
-    void shouldThrowWhenIsoCodeIsNull() {
+        @Test
+        void shouldThrowWhenIsoCodeIsNull() {
 
-        assertThrows(
-                NullPointerException.class,
-                () -> Nationality.of(null));
-    }
+                assertThrows(
+                        NullPointerException.class,
+                        () -> Nationality.of(null));
+        }
 
     @Test
     void shouldThrowWhenIsoCodeHasLessThanTwoCharacters() {
@@ -59,21 +59,21 @@ public class NationalityTest {
     }
 
     @Test
-    void shouldThrowWhenIsoCodeHasMoreThanTwoCharacters() {
+    void shouldThrowWhenIsoCodeHasMoreThanThreeCharacters() {
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> Nationality.of("ARG"));
+                () -> Nationality.of("ARGE"));
     }
 
     @Test
     void shouldBeEqualWhenIsoCodesAreEqual() {
 
         Nationality first = Nationality.of(
-                "AR");
+                "ARG");
 
         Nationality second = Nationality.of(
-                "ar");
+                "arG");
 
         assertEquals(
                 first,
@@ -88,10 +88,10 @@ public class NationalityTest {
     void shouldNotBeEqualWhenIsoCodesAreDifferent() {
 
         Nationality first = Nationality.of(
-                "AR");
+                "ARG");
 
         Nationality second = Nationality.of(
-                "ES");
+                "ESP");
 
         assertNotEquals(
                 first,
@@ -102,10 +102,10 @@ public class NationalityTest {
     void shouldReturnIsoCodeInToString() {
 
         Nationality nationality = Nationality.of(
-                "AR");
+                "ARG");
 
         assertEquals(
-                "AR",
+                "ARG",
                 nationality.toString());
     }
 }

@@ -67,7 +67,7 @@ class IdentityVerificationTest {
                                 verifiedAt,
                                 FullName.of("Ivo", "De Nazaret"),
                                 DateOfBirth.of(LocalDate.of(1999, 1, 1)),
-                                Nationality.of("AR"),
+                                Nationality.of("ARG"),
                                 DocumentType.NATIONAL_ID,
                                 DocumentNumber.of("12345678"));
 
@@ -93,15 +93,16 @@ class IdentityVerificationTest {
 
                 IdentityVerification verification = createSubmittedVerification();
 
-                verification.reject(RejectionReason.DOCUMENT_INVALID);
+                verification.reject(
+                                List.of(RejectionReason.DOCUMENT_EXPIRED));
 
                 assertEquals(
                                 VerificationStatus.REJECTED,
                                 verification.status());
 
                 assertEquals(
-                                RejectionReason.DOCUMENT_INVALID,
-                                verification.rejectionReason());
+                                List.of(RejectionReason.DOCUMENT_EXPIRED),
+                                verification.rejectionReasons());
         }
 
         @Test
@@ -117,7 +118,7 @@ class IdentityVerificationTest {
                                                 VerifiedAt.of(Instant.now()),
                                                 FullName.of("Ivo", "De Nazaret"),
                                                 DateOfBirth.of(LocalDate.of(1999, 1, 1)),
-                                                Nationality.of("AR"),
+                                                Nationality.of("ARG"),
                                                 DocumentType.NATIONAL_ID,
                                                 DocumentNumber.of("12345678")));
         }
@@ -131,7 +132,8 @@ class IdentityVerificationTest {
 
                 assertThrows(
                                 IllegalStateException.class,
-                                () -> verification.reject(RejectionReason.DOCUMENT_INVALID));
+                                () -> verification.reject(
+                                                List.of(RejectionReason.DOCUMENT_EXPIRED)));
         }
 
         @Test
@@ -139,7 +141,8 @@ class IdentityVerificationTest {
 
                 IdentityVerification verification = createSubmittedVerification();
 
-                verification.reject(RejectionReason.DOCUMENT_INVALID);
+                verification.reject(
+                                List.of(RejectionReason.DOCUMENT_EXPIRED));
 
                 assertThrows(
                                 IllegalStateException.class,
@@ -147,7 +150,7 @@ class IdentityVerificationTest {
                                                 VerifiedAt.of(Instant.now()),
                                                 FullName.of("Ivo", "De Nazaret"),
                                                 DateOfBirth.of(LocalDate.of(1999, 1, 1)),
-                                                Nationality.of("AR"),
+                                                Nationality.of("ARG"),
                                                 DocumentType.NATIONAL_ID,
                                                 DocumentNumber.of("12345678")));
         }

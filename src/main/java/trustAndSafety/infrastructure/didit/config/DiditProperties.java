@@ -10,7 +10,9 @@ public record DiditProperties(
 
         String baseUrl,
 
-        String callbackUrl
+        String callbackUrl,
+
+        String webhookSecret
 
 ) {
 }

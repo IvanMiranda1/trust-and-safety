@@ -7,7 +7,6 @@ import shared.infrastructure.InMemoryEventBus;
 import trustAndSafety.application.eventHandlers.CreateParticipantIdentityOnVerificationApprovedHandler;
 import trustAndSafety.application.eventHandlers.UpgradeTrustLevelOnVerificationApprovedHandler;
 import trustAndSafety.domain.events.IdentityVerificationApproved;
-import shared.application.ports.EventBus;
 
 @Configuration
 public class EventConfiguration {

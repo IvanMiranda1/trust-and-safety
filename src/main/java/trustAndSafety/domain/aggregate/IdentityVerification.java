@@ -1,6 +1,7 @@
 package trustAndSafety.domain.aggregate;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 
 import shared.domain.AggregateRoot;
@@ -9,6 +10,7 @@ import trustAndSafety.domain.enums.RejectionReason;
 import trustAndSafety.domain.enums.VerificationStatus;
 import trustAndSafety.domain.events.IdentityVerificationApproved;
 import trustAndSafety.domain.events.IdentityVerificationRejected;
+import trustAndSafety.domain.events.IdentityVerificationSentToReview;
 import trustAndSafety.domain.vo.DateOfBirth;
 import trustAndSafety.domain.vo.DocumentNumber;
 import trustAndSafety.domain.vo.FullName;
@@ -31,7 +33,7 @@ public class IdentityVerification extends AggregateRoot {
 
     private VerificationStatus status;
 
-    private RejectionReason rejectionReason;
+    private List<RejectionReason> rejectionReasons = List.of();
 
     private VerifiedAt verifiedAt;
 
@@ -77,16 +79,22 @@ public class IdentityVerification extends AggregateRoot {
         this.updatedAt = Instant.now();
     }
 
-    /*
-     * public void markInReview() {
-     * 
-     * ensureStatus(VerificationStatus.SUBMITTED);
-     * 
-     * this.status = VerificationStatus.IN_REVIEW;
-     * this.updatedAt = Instant.now();
-     * }
-     */
-    
+    public void markInReview(
+            List<RejectionReason> reasons) {
+
+        ensureStatus(VerificationStatus.SUBMITTED);
+
+        this.rejectionReasons = List.copyOf(reasons);
+        this.status = VerificationStatus.IN_REVIEW;
+        this.updatedAt = Instant.now();
+
+        registerEvent(
+                new IdentityVerificationSentToReview(
+                        id,
+                        participantId,
+                        rejectionReasons));
+    }
+
     public void approve(
             VerifiedAt verifiedAt,
             FullName fullName,
@@ -114,19 +122,21 @@ public class IdentityVerification extends AggregateRoot {
 
     }
 
-    public void reject(RejectionReason reason) {
+    public void reject(List<RejectionReason> rejectionReasons) {
 
         ensureStatus(VerificationStatus.SUBMITTED);
 
-        this.rejectionReason = Objects.requireNonNull(reason);
+        this.rejectionReasons = List.copyOf(
+                Objects.requireNonNull(rejectionReasons));
 
         this.status = VerificationStatus.REJECTED;
         this.updatedAt = Instant.now();
+
         registerEvent(
                 new IdentityVerificationRejected(
                         id,
                         participantId,
-                        reason,
+                        this.rejectionReasons,
                         createdAt));
     }
 
@@ -182,8 +192,8 @@ public class IdentityVerification extends AggregateRoot {
         return status;
     }
 
-    public RejectionReason rejectionReason() {
-        return rejectionReason;
+    public List<RejectionReason> rejectionReasons() {
+        return rejectionReasons;
     }
 
     public VerifiedAt verifiedAt() {

@@ -60,10 +60,12 @@ public class ApplicationConfiguration {
 
     @Bean
     StartIdentityVerificationUseCase startIdentityVerificationUseCase(IdentityVerificationRepository repository,
+        ParticipantTrustRepository trustRepository,
             IdGenerator idGenerator,
             IdentityVerificationProvider identityVerificationProvider, EventBus eventBus) {
         return new StartIdentityVerificationUseCase(
                 repository,
+                trustRepository,
                 idGenerator,
                 identityVerificationProvider,
                 eventBus);

@@ -78,6 +78,7 @@ public final class TestApplicationFactory {
         this.startIdentityVerificationUseCase =
                 new StartIdentityVerificationUseCase(
                         identityVerificationRepository,
+                        participantTrustRepository,
                         idGenerator,
                         provider,
                         eventBus);

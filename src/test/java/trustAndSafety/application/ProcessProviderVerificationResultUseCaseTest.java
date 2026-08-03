@@ -56,7 +56,7 @@ class ProcessProviderVerificationResultUseCaseTest {
 
                         LocalDate.of(1998, 1, 1),
 
-                        Nationality.of("AR"),
+                        Nationality.of("ARG"),
 
                         DocumentType.NATIONAL_ID,
 
