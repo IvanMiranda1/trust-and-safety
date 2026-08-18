@@ -9,8 +9,11 @@ import trustAndSafety.domain.enums.DocumentType;
 import trustAndSafety.domain.enums.RejectionReason;
 import trustAndSafety.domain.enums.VerificationStatus;
 import trustAndSafety.domain.events.IdentityVerificationApproved;
+import trustAndSafety.domain.events.IdentityVerificationExpired;
 import trustAndSafety.domain.events.IdentityVerificationRejected;
+import trustAndSafety.domain.events.IdentityVerificationRenewalRequired;
 import trustAndSafety.domain.events.IdentityVerificationSentToReview;
+import trustAndSafety.domain.events.IdentityVerificationSubmitted;
 import trustAndSafety.domain.vo.DateOfBirth;
 import trustAndSafety.domain.vo.DocumentNumber;
 import trustAndSafety.domain.vo.FullName;
@@ -47,15 +50,12 @@ public class IdentityVerification extends AggregateRoot {
             Instant createdAt) {
 
         this.id = Objects.requireNonNull(id);
-
         this.participantId = Objects.requireNonNull(participantId);
 
         this.status = VerificationStatus.PENDING;
 
         this.createdAt = Objects.requireNonNull(createdAt);
-
         this.updatedAt = createdAt;
-
     }
 
     public static IdentityVerification create(
@@ -68,7 +68,9 @@ public class IdentityVerification extends AggregateRoot {
                 Instant.now());
     }
 
-    public void submit(ProviderReference providerReference, VerificationUrl verificationUrl) {
+    public void submit(
+            ProviderReference providerReference,
+            VerificationUrl verificationUrl) {
 
         ensureStatus(VerificationStatus.PENDING);
 
@@ -77,14 +79,26 @@ public class IdentityVerification extends AggregateRoot {
 
         this.status = VerificationStatus.SUBMITTED;
         this.updatedAt = Instant.now();
+
+        registerEvent(
+                new IdentityVerificationSubmitted(
+                        id,
+                        participantId));
     }
 
     public void markInReview(
             List<RejectionReason> reasons) {
 
+        // Idempotent no-op
+        if (status == VerificationStatus.IN_REVIEW) {
+            return;
+        }
+
         ensureStatus(VerificationStatus.SUBMITTED);
 
-        this.rejectionReasons = List.copyOf(reasons);
+        this.rejectionReasons = List.copyOf(
+                Objects.requireNonNull(reasons));
+
         this.status = VerificationStatus.IN_REVIEW;
         this.updatedAt = Instant.now();
 
@@ -103,9 +117,16 @@ public class IdentityVerification extends AggregateRoot {
             DocumentType documentType,
             DocumentNumber documentNumber) {
 
-        ensureStatus(VerificationStatus.SUBMITTED);
+        // Idempotent no-op
+        if (status == VerificationStatus.APPROVED) {
+            return;
+        }
 
-        this.verifiedAt = verifiedAt;
+        ensureStatus(
+                VerificationStatus.SUBMITTED,
+                VerificationStatus.IN_REVIEW);
+
+        this.verifiedAt = Objects.requireNonNull(verifiedAt);
 
         this.status = VerificationStatus.APPROVED;
         this.updatedAt = Instant.now();
@@ -119,12 +140,19 @@ public class IdentityVerification extends AggregateRoot {
                         nationality,
                         documentType,
                         documentNumber));
-
     }
 
-    public void reject(List<RejectionReason> rejectionReasons) {
+    public void reject(
+            List<RejectionReason> rejectionReasons) {
 
-        ensureStatus(VerificationStatus.SUBMITTED);
+        // Idempotent no-op
+        if (status == VerificationStatus.REJECTED) {
+            return;
+        }
+
+        ensureStatus(
+                VerificationStatus.SUBMITTED,
+                VerificationStatus.IN_REVIEW);
 
         this.rejectionReasons = List.copyOf(
                 Objects.requireNonNull(rejectionReasons));
@@ -146,6 +174,11 @@ public class IdentityVerification extends AggregateRoot {
 
         this.status = VerificationStatus.REQUIRES_RENEWAL;
         this.updatedAt = Instant.now();
+
+        registerEvent(
+                new IdentityVerificationRenewalRequired(
+                        id,
+                        participantId));
     }
 
     public void expire() {
@@ -159,19 +192,30 @@ public class IdentityVerification extends AggregateRoot {
 
         this.status = VerificationStatus.EXPIRED;
         this.updatedAt = Instant.now();
+
+        registerEvent(
+                new IdentityVerificationExpired(
+                        id,
+                        participantId));
     }
 
-    private void ensureStatus(VerificationStatus expected) {
+    private void ensureStatus(
+            VerificationStatus... expectedStatuses) {
 
-        if (status != expected) {
+        for (VerificationStatus expectedStatus : expectedStatuses) {
 
-            throw new IllegalStateException(
-                    "Expected status %s but was %s"
-                            .formatted(expected, status));
+            if (status == expectedStatus) {
+                return;
+            }
         }
+
+        throw new IllegalStateException(
+                "Expected status %s but was %s"
+                        .formatted(
+                                List.of(expectedStatuses),
+                                status));
     }
 
-    // GETTERS
     public IdentityVerificationId id() {
         return id;
     }

@@ -8,9 +8,11 @@ import trustAndSafety.domain.vo.IdentityVerificationId;
 import trustAndSafety.domain.vo.ParticipantId;
 
 public record IdentityVerificationSentToReview(
+
         IdentityVerificationId identityVerificationId,
         ParticipantId participantId,
         List<RejectionReason> rejectionReasons
+
 ) implements DomainEvent {
 
     public IdentityVerificationSentToReview {
@@ -18,4 +20,5 @@ public record IdentityVerificationSentToReview(
                 ? List.of()
                 : List.copyOf(rejectionReasons);
     }
+    
 }

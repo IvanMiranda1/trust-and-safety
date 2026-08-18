@@ -3,21 +3,26 @@ package trustAndSafety.domain.aggregate;
 import java.time.Instant;
 import java.util.Objects;
 
+import trustAndSafety.domain.enums.EvidenceStatus;
 import trustAndSafety.domain.enums.TrustLevel;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ParticipantTrustId;
 
 public class ParticipantTrust {
-
+    // calcula en nivel de confianza en base a las evidencias propuestas
     private final ParticipantTrustId id;
 
     private final ParticipantId participantId;
 
     private TrustLevel trustLevel;
 
-    private boolean emailVerified;
+    private EvidenceStatus identityVerificationStatus;
 
-    private boolean phoneVerified;
+    private EvidenceStatus addressVerificationStatus;
+
+    private EvidenceStatus emailVerificationStatus;
+
+    private EvidenceStatus phoneVerificationStatus;
 
     private final Instant createdAt;
 
@@ -33,8 +38,10 @@ public class ParticipantTrust {
 
         this.trustLevel = TrustLevel.UNVERIFIED;
 
-        this.emailVerified = false;
-        this.phoneVerified = false;
+        this.identityVerificationStatus = EvidenceStatus.NOT_PROVIDED;
+        this.addressVerificationStatus = EvidenceStatus.NOT_PROVIDED;
+        this.emailVerificationStatus = EvidenceStatus.NOT_PROVIDED;
+        this.phoneVerificationStatus = EvidenceStatus.NOT_PROVIDED;
 
         this.createdAt = Objects.requireNonNull(createdAt);
         this.updatedAt = createdAt;
@@ -50,67 +57,171 @@ public class ParticipantTrust {
                 Instant.now());
     }
 
+    /*
+     * Identity
+     */
+
+    public void verifyIdentity() {
+
+        identityVerificationStatus = EvidenceStatus.VERIFIED;
+
+        updateTrustState();
+    }
+
+    public void rejectIdentity() {
+
+        identityVerificationStatus = EvidenceStatus.REJECTED;
+
+        updateTrustState();
+    }
+
+    public void expireIdentity() {
+
+        identityVerificationStatus = EvidenceStatus.EXPIRED;
+
+        updateTrustState();
+    }
+
+    public void requireIdentityRenewal() {
+
+        identityVerificationStatus = EvidenceStatus.REQUIRES_RENEWAL;
+
+        updateTrustState();
+    }
+
+    /*
+     * Address
+     */
+
+    public void verifyAddress() {
+
+        addressVerificationStatus = EvidenceStatus.VERIFIED;
+
+        updateTrustState();
+    }
+
+    public void rejectAddress() {
+
+        addressVerificationStatus = EvidenceStatus.REJECTED;
+
+        updateTrustState();
+    }
+
+    public void expireAddress() {
+
+        addressVerificationStatus = EvidenceStatus.EXPIRED;
+
+        updateTrustState();
+    }
+
+    public void requireAddressRenewal() {
+
+        addressVerificationStatus = EvidenceStatus.REQUIRES_RENEWAL;
+
+        updateTrustState();
+    }
+
+    /*
+     * Email
+     */
+
     public void verifyEmail() {
 
-        if (emailVerified) {
-            return;
-        }
+        emailVerificationStatus = EvidenceStatus.VERIFIED;
 
-        this.emailVerified = true;
-        this.updatedAt = Instant.now();
+        updateTrustState();
     }
+
+    public void rejectEmail() {
+
+        emailVerificationStatus = EvidenceStatus.REJECTED;
+
+        updateTrustState();
+    }
+
+    public void expireEmail() {
+
+        emailVerificationStatus = EvidenceStatus.EXPIRED;
+
+        updateTrustState();
+    }
+
+    public void requireEmailRenewal() {
+
+        emailVerificationStatus = EvidenceStatus.REQUIRES_RENEWAL;
+
+        updateTrustState();
+    }
+
+    /*
+     * Phone
+     */
 
     public void verifyPhone() {
 
-        if (phoneVerified) {
-            return;
+        phoneVerificationStatus = EvidenceStatus.VERIFIED;
+
+        updateTrustState();
+    }
+
+    public void rejectPhone() {
+
+        phoneVerificationStatus = EvidenceStatus.REJECTED;
+
+        updateTrustState();
+    }
+
+    public void expirePhone() {
+
+        phoneVerificationStatus = EvidenceStatus.EXPIRED;
+
+        updateTrustState();
+    }
+
+    public void requirePhoneRenewal() {
+
+        phoneVerificationStatus = EvidenceStatus.REQUIRES_RENEWAL;
+
+        updateTrustState();
+    }
+
+    /*
+     * Trust level
+     */
+
+    private void updateTrustState() {
+
+        this.trustLevel = calculateTrustLevel();
+        this.updatedAt = Instant.now();
+    }
+
+    private TrustLevel calculateTrustLevel() {
+
+        if (!isVerified(identityVerificationStatus)) {
+            return TrustLevel.UNVERIFIED;
         }
 
-        this.phoneVerified = true;
-        this.updatedAt = Instant.now();
-    }
-
-    public void upgradeToVerified() {
-
-        ensureCurrentLevel(TrustLevel.UNVERIFIED);
-
-        this.trustLevel = TrustLevel.VERIFIED;
-        this.updatedAt = Instant.now();
-    }
-
-    public void upgradeToTrusted() {
-
-        ensureCurrentLevel(TrustLevel.VERIFIED);
-
-        this.trustLevel = TrustLevel.TRUSTED;
-        this.updatedAt = Instant.now();
-    }
-
-    public void upgradeToPremium() {
-
-        ensureCurrentLevel(TrustLevel.TRUSTED);
-
-        this.trustLevel = TrustLevel.PREMIUM;
-        this.updatedAt = Instant.now();
-    }
-
-    public boolean isHostEligible() {
-
-        return emailVerified
-                && phoneVerified
-                && trustLevel != TrustLevel.UNVERIFIED;
-    }
-
-    private void ensureCurrentLevel(
-            TrustLevel expected) {
-
-        if (trustLevel != expected) {
-
-            throw new IllegalStateException(
-                    "Expected trust level %s but was %s"
-                            .formatted(expected, trustLevel));
+        if (!isVerified(addressVerificationStatus)) {
+            return TrustLevel.VERIFIED;
         }
+
+        if (isVerified(emailVerificationStatus)
+                && isVerified(phoneVerificationStatus)) {
+
+            return TrustLevel.PREMIUM;
+        }
+
+        return TrustLevel.TRUSTED;
     }
+
+    private boolean isVerified(EvidenceStatus status) {
+
+        return status == EvidenceStatus.VERIFIED;
+    }
+
+    /*
+     * Getters
+     */
 
     public ParticipantTrustId id() {
         return id;
@@ -124,12 +235,20 @@ public class ParticipantTrust {
         return trustLevel;
     }
 
-    public boolean emailVerified() {
-        return emailVerified;
+    public EvidenceStatus identityVerificationStatus() {
+        return identityVerificationStatus;
     }
 
-    public boolean phoneVerified() {
-        return phoneVerified;
+    public EvidenceStatus addressVerificationStatus() {
+        return addressVerificationStatus;
+    }
+
+    public EvidenceStatus emailVerificationStatus() {
+        return emailVerificationStatus;
+    }
+
+    public EvidenceStatus phoneVerificationStatus() {
+        return phoneVerificationStatus;
     }
 
     public Instant createdAt() {

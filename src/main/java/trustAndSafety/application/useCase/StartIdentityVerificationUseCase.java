@@ -44,6 +44,7 @@ public class StartIdentityVerificationUseCase {
         IdentityVerificationId id =
                 IdentityVerificationId.of(idGenerator.generate());
 
+
         ProviderVerificationSession session =
                 identityVerificationProvider.startVerification(
                         command.participantId());
@@ -57,6 +58,9 @@ public class StartIdentityVerificationUseCase {
                 session.providerReference(),
                 session.verificationUrl());
 
+        System.out.println("Session_id : "+session.providerReference());
+
+        
         repository.save(identityVerification);
 
         eventBus.publish(

@@ -20,7 +20,6 @@ public class UpgradeTrustLevelUseCase {
                 command.participantId())
                 .orElseThrow();
 
-        participantTrust.upgradeToVerified();
 
         repository.save(participantTrust);
     }

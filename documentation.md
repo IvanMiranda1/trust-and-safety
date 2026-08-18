@@ -67,3 +67,54 @@ Handlers
         └── UpgradeParticipantTrust
 
 ---
+
+# revision arquitectonica 
+
+**1. Dominio**
+
+* ¿`ParticipantTrust` tiene una responsabilidad clara?
+* ¿`TrustLevel` realmente es estado derivado?
+* ¿`EvidenceStatus` está bien definido?
+* ¿Las transiciones pueden dejar estados inválidos?
+* ¿Los nombres expresan correctamente el dominio?
+* ¿Hay métodos que deberían desaparecer o cambiar?
+
+**2. Encapsulamiento e invariantes**
+
+* ¿Puede modificarse un estado sin recalcular `TrustLevel`?
+* ¿Puede aparecer `PREMIUM` sin las cuatro evidencias?
+* ¿Qué pasa con `updatedAt`?
+* ¿Qué estados cuentan realmente como evidencia válida?
+
+**3. Eventos**
+
+* ¿Qué cambios deberían generar eventos?
+* ¿Necesitamos eventos por evidencia o solamente por cambio de `TrustLevel`?
+* ¿Qué consumidores necesitaría Trekking?
+
+**4. Aplicación**
+
+* Use cases.
+* Repositories.
+* Handlers.
+* Cómo llegan las verificaciones a `ParticipantTrust`.
+* Si hay responsabilidades que están mal ubicadas.
+
+**5. Infraestructura**
+
+* Persistencia.
+* Mappers.
+* Didit.
+* Webhook.
+* Qué queda acoplado al proveedor y qué no.
+
+**6. SOLID / arquitectura**
+
+* Dependencias.
+* Separación de responsabilidades.
+* Acoplamiento.
+* Si algún componente está haciendo demasiado.
+* Si estamos filtrando correctamente las reglas específicas de Trekking.
+
+
+---

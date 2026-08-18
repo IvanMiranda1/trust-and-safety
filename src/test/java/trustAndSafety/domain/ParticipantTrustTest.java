@@ -8,203 +8,171 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import trustAndSafety.domain.aggregate.ParticipantTrust;
+import trustAndSafety.domain.enums.EvidenceStatus;
 import trustAndSafety.domain.enums.TrustLevel;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ParticipantTrustId;
 
 public class ParticipantTrustTest {
 
-    @Test
-    void shouldStartAsUnverified() {
+    private final ParticipantTrustId participantTrustId = ParticipantTrustId.of("trust-123");
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+    private final ParticipantId participantId = ParticipantId.of("participant-123");
+
+    @Test
+    void shouldCreateAsUnverified() {
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
         assertEquals(
                 TrustLevel.UNVERIFIED,
-                participantTrust.trustLevel());
+                trust.trustLevel());
 
-        assertFalse(
-                participantTrust.emailVerified());
+        assertEquals(
+                EvidenceStatus.NOT_PROVIDED,
+                trust.identityVerificationStatus());
 
-        assertFalse(
-                participantTrust.phoneVerified());
+        assertEquals(
+                EvidenceStatus.NOT_PROVIDED,
+                trust.addressVerificationStatus());
+
+        assertEquals(
+                EvidenceStatus.NOT_PROVIDED,
+                trust.emailVerificationStatus());
+
+        assertEquals(
+                EvidenceStatus.NOT_PROVIDED,
+                trust.phoneVerificationStatus());
     }
 
     @Test
-    void shouldVerifyEmail() {
+    void shouldBecomeVerifiedWhenIdentityIsVerified() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        participantTrust.verifyEmail();
+        trust.verifyIdentity();
 
-        assertTrue(
-                participantTrust.emailVerified());
-    }
-
-    @Test
-    void shouldVerifyPhone() {
-
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
-
-        participantTrust.verifyPhone();
-
-        assertTrue(
-                participantTrust.phoneVerified());
-    }
-
-    @Test
-    void shouldUpgradeToVerified() {
-
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
-
-        participantTrust.upgradeToVerified();
+        assertEquals(
+                EvidenceStatus.VERIFIED,
+                trust.identityVerificationStatus());
 
         assertEquals(
                 TrustLevel.VERIFIED,
-                participantTrust.trustLevel());
+                trust.trustLevel());
     }
 
     @Test
-    void shouldThrowWhenUpgradingToVerifiedTwice() {
+    void shouldBecomeTrustedWhenIdentityAndAddressAreVerified() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        participantTrust.upgradeToVerified();
-
-        assertThrows(
-                IllegalStateException.class,
-                participantTrust::upgradeToVerified);
-        
-    }
-
-    @Test
-    void shouldUpgradeToTrusted() {
-
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
-
-        participantTrust.upgradeToVerified();
-
-        participantTrust.upgradeToTrusted();
+        trust.verifyIdentity();
+        trust.verifyAddress();
 
         assertEquals(
                 TrustLevel.TRUSTED,
-                participantTrust.trustLevel());
+                trust.trustLevel());
     }
 
     @Test
-    void shouldUpgradeToPremium() {
+    void shouldBecomePremiumWhenAllEvidencesAreVerified() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        participantTrust.upgradeToVerified();
-
-        participantTrust.upgradeToTrusted();
-
-        participantTrust.upgradeToPremium();
+        trust.verifyIdentity();
+        trust.verifyAddress();
+        trust.verifyEmail();
+        trust.verifyPhone();
 
         assertEquals(
                 TrustLevel.PREMIUM,
-                participantTrust.trustLevel());
+                trust.trustLevel());
     }
 
     @Test
-    void shouldThrowWhenUpgradingToTrustedFromUnverified() {
+    void shouldBecomeTrustedWhenPhoneExpires() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        assertThrows(
-                IllegalStateException.class,
-                participantTrust::upgradeToTrusted);
+        trust.verifyIdentity();
+        trust.verifyAddress();
+        trust.verifyEmail();
+        trust.verifyPhone();
+
+        trust.expirePhone();
+
+        assertEquals(
+                EvidenceStatus.EXPIRED,
+                trust.phoneVerificationStatus());
+
+        assertEquals(
+                TrustLevel.TRUSTED,
+                trust.trustLevel());
     }
 
     @Test
-    void shouldThrowWhenUpgradingToPremiumFromUnverified() {
+    void shouldBecomeUnverifiedWhenIdentityIsRejected() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        assertThrows(
-                IllegalStateException.class,
-                participantTrust::upgradeToPremium);
+        trust.verifyIdentity();
+        trust.verifyAddress();
+
+        trust.rejectIdentity();
+
+        assertEquals(
+                EvidenceStatus.REJECTED,
+                trust.identityVerificationStatus());
+
+        assertEquals(
+                TrustLevel.UNVERIFIED,
+                trust.trustLevel());
     }
 
     @Test
-    void shouldBeHostEligible() {
+    void shouldBecomeUnverifiedWhenIdentityRequiresRenewal() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        participantTrust.verifyEmail();
+        trust.verifyIdentity();
+        trust.verifyAddress();
 
-        participantTrust.verifyPhone();
+        trust.requireIdentityRenewal();
 
-        participantTrust.upgradeToVerified();
+        assertEquals(
+                EvidenceStatus.REQUIRES_RENEWAL,
+                trust.identityVerificationStatus());
 
-        assertTrue(
-                participantTrust.isHostEligible());
+        assertEquals(
+                TrustLevel.UNVERIFIED,
+                trust.trustLevel());
     }
 
     @Test
-    void shouldNotBeHostEligibleWhenEmailIsNotVerified() {
+    void shouldRemainUnverifiedWhenOnlyEmailAndPhoneAreVerified() {
 
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
+        ParticipantTrust trust = ParticipantTrust.create(
+                participantTrustId,
+                participantId);
 
-        participantTrust.verifyPhone();
+        trust.verifyEmail();
+        trust.verifyPhone();
 
-        participantTrust.upgradeToVerified();
-
-        assertFalse(
-                participantTrust.isHostEligible());
+        assertEquals(
+                TrustLevel.UNVERIFIED,
+                trust.trustLevel());
     }
-
-    @Test
-    void shouldNotBeHostEligibleWhenPhoneIsNotVerified() {
-
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
-
-        participantTrust.verifyEmail();
-
-        participantTrust.upgradeToVerified();
-
-        assertFalse(
-                participantTrust.isHostEligible());
-    }
-
-    @Test
-    void shouldNotBeHostEligibleWhenTrustLevelIsUnverified() {
-
-        ParticipantTrust participantTrust = ParticipantTrust.create(
-                ParticipantTrustId.of("trust-1"),
-                ParticipantId.of("participant-1"));
-
-        participantTrust.verifyEmail();
-
-        participantTrust.verifyPhone();
-
-        assertFalse(
-                participantTrust.isHostEligible());
-    }
-
 }
