@@ -11,6 +11,7 @@ import trustAndSafety.domain.vo.DateOfBirth;
 import trustAndSafety.domain.vo.FullName;
 import trustAndSafety.domain.vo.VerifiedAt;
 
+// ejecutado por ProcessDiditWebhookUseCase
 public class ProcessProviderVerificationResultUseCase {
 
         private final IdentityVerificationRepository repository;

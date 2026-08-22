@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import trustAndSafety.application.command.StartIdentityVerificationCommand;
 import trustAndSafety.application.provider.StartIdentityVerificationResponse;
+import trustAndSafety.application.useCase.ProcessDiditWebhookUseCase;
 import trustAndSafety.application.useCase.ProcessProviderVerificationResultUseCase;
 import trustAndSafety.application.useCase.StartIdentityVerificationUseCase;
 import trustAndSafety.infrastructure.controller.dto.DiditWebhookRequestDto;
@@ -27,7 +28,7 @@ import trustAndSafety.infrastructure.didit.security.DiditWebhookSignatureVerifie
 public class IdentityVerificationController {
 
     private final StartIdentityVerificationUseCase startIdentityVerificationUseCase;
-    private final ProcessProviderVerificationResultUseCase processProviderVerificationResultUseCase;
+    private final ProcessDiditWebhookUseCase processDiditWebhookUseCase;
     private final IdentityVerificationMapper mapper;
     private final DiditWebhookSignatureVerifier signatureVerifier;
     private final ObjectMapper objectMapper;
@@ -35,13 +36,13 @@ public class IdentityVerificationController {
 
     public IdentityVerificationController(
             StartIdentityVerificationUseCase startIdentityVerificationUseCase,
-            ProcessProviderVerificationResultUseCase processProviderVerificationResultUseCase,
+            ProcessDiditWebhookUseCase processDiditWebhookUseCase,
             IdentityVerificationMapper mapper,
             DiditWebhookSignatureVerifier signatureVerifier,
             ObjectMapper objectMapper,
             DiditWebhookMapper diditWebhookMapper) {
         this.startIdentityVerificationUseCase = startIdentityVerificationUseCase;
-        this.processProviderVerificationResultUseCase = processProviderVerificationResultUseCase;
+        this.processDiditWebhookUseCase = processDiditWebhookUseCase;
         this.mapper = mapper;
         this.signatureVerifier = signatureVerifier;
         this.objectMapper = objectMapper;
@@ -68,14 +69,10 @@ public class IdentityVerificationController {
             @RequestHeader("X-Signature") String signature)
             throws JsonProcessingException {
 
-        System.out.println("Webhook recibido");
-
         signatureVerifier.verify(
                 rawBody,
                 timestamp,
                 signature);
-
-                
 
         DiditWebhookRequestDto request = objectMapper.readValue(
                 rawBody,
@@ -84,7 +81,7 @@ public class IdentityVerificationController {
         diditWebhookMapper
                 .toCommand(request)
                 .ifPresent(
-                        processProviderVerificationResultUseCase::execute);
+                        processDiditWebhookUseCase::execute);
     }
 
 }

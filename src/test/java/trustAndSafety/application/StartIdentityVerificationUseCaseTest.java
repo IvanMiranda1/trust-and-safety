@@ -16,8 +16,8 @@ import trustAndSafety.domain.vo.IdentityVerificationId;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
-import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
-import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryIdentityVerificationRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryParticipantTrustRepository;
 import shared.infrastructure.adapter.FakeIdGenerator;
 import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 

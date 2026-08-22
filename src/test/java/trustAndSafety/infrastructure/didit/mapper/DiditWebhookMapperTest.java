@@ -7,8 +7,9 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import trustAndSafety.application.command.ProcessProviderVerificationResultCommand;
+import trustAndSafety.application.vo.WebhookEventId;
 import trustAndSafety.domain.vo.ProviderReference;
+import trustAndSafety.infrastructure.controller.command.ProcessDiditWebhookCommand;
 import trustAndSafety.infrastructure.controller.dto.DiditWebhookRequestDto;
 
 /**
@@ -20,6 +21,7 @@ import trustAndSafety.infrastructure.controller.dto.DiditWebhookRequestDto;
  * cualquier otra combinación
  * → ignorar
  */
+
 class DiditWebhookMapperTest {
 
     private final DiditWebhookMapper mapper = new DiditWebhookMapper();
@@ -33,9 +35,14 @@ class DiditWebhookMapperTest {
                 "Approved",
                 "status.updated");
 
-        Optional<ProcessProviderVerificationResultCommand> result = mapper.toCommand(request);
+        Optional<ProcessDiditWebhookCommand> result =
+                mapper.toCommand(request);
 
         assertTrue(result.isPresent());
+
+        assertEquals(
+                WebhookEventId.of("event-1"),
+                result.get().eventId());
 
         assertEquals(
                 ProviderReference.of("session-1"),
@@ -51,9 +58,14 @@ class DiditWebhookMapperTest {
                 "In Review",
                 "status.updated");
 
-        Optional<ProcessProviderVerificationResultCommand> result = mapper.toCommand(request);
+        Optional<ProcessDiditWebhookCommand> result =
+                mapper.toCommand(request);
 
         assertTrue(result.isPresent());
+
+        assertEquals(
+                WebhookEventId.of("event-1"),
+                result.get().eventId());
 
         assertEquals(
                 ProviderReference.of("session-1"),
@@ -63,17 +75,16 @@ class DiditWebhookMapperTest {
     /**
      * shouldMapInReviewStatusUpdatedWebhookToCommand
      * La intención del test es:
-     * 
+     *
      * status.updated + In Review
      * ↓
      * mapper
      * ↓
-     * ProcessProviderVerificationResultCommand
-     * 
+     * ProcessDiditWebhookCommand
+     *
      * Fijate que no testeamos que IdentityVerification termine en IN_REVIEW acá.
      * Eso corresponde al test de ProcessProviderVerificationResultUseCase.
      */
-
     @Test
     void shouldIgnoreNonProcessableStatus() {
 
@@ -83,7 +94,8 @@ class DiditWebhookMapperTest {
                 "In Progress",
                 "status.updated");
 
-        Optional<ProcessProviderVerificationResultCommand> result = mapper.toCommand(request);
+        Optional<ProcessDiditWebhookCommand> result =
+                mapper.toCommand(request);
 
         assertTrue(result.isEmpty());
     }
@@ -97,7 +109,8 @@ class DiditWebhookMapperTest {
                 "Approved",
                 "data.updated");
 
-        Optional<ProcessProviderVerificationResultCommand> result = mapper.toCommand(request);
+        Optional<ProcessDiditWebhookCommand> result =
+                mapper.toCommand(request);
 
         assertTrue(result.isEmpty());
     }

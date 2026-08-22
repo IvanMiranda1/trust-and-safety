@@ -1,4 +1,4 @@
-package trustAndSafety.infrastructure;
+package trustAndSafety.infrastructure.inMemory;
 
 import java.time.LocalDate;
 import java.time.ZoneId;

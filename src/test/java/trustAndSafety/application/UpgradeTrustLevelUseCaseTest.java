@@ -11,7 +11,7 @@ import trustAndSafety.domain.enums.TrustLevel;
 import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ParticipantTrustId;
-import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryParticipantTrustRepository;
 
 public class UpgradeTrustLevelUseCaseTest {
 

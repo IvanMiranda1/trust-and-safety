@@ -16,9 +16,9 @@ import trustAndSafety.domain.events.IdentityVerificationApproved;
 import trustAndSafety.domain.repositorys.IdentityVerificationRepository;
 import trustAndSafety.domain.repositorys.ParticipantIdentityRepository;
 import trustAndSafety.domain.repositorys.ParticipantTrustRepository;
-import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
-import trustAndSafety.infrastructure.InMemoryParticipantIdentityRepository;
-import trustAndSafety.infrastructure.InMemoryParticipantTrustRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryIdentityVerificationRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryParticipantIdentityRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryParticipantTrustRepository;
 
 public final class TestApplicationFactory {
 

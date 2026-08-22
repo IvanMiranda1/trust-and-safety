@@ -24,7 +24,7 @@ import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ProviderReference;
 import trustAndSafety.domain.vo.VerificationUrl;
 import trustAndSafety.domain.vo.VerifiedAt;
-import trustAndSafety.infrastructure.InMemoryIdentityVerificationRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryIdentityVerificationRepository;
 import shared.infrastructure.adapter.FakeClock;
 import shared.infrastructure.adapter.FakeIdentityVerificationProvider;
 

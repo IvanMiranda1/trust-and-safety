@@ -3,8 +3,10 @@ package trustAndSafety.infrastructure.didit.mapper;
 import java.util.Optional;
 import java.util.Set;
 
-import trustAndSafety.application.command.ProcessProviderVerificationResultCommand;
+
+import trustAndSafety.application.vo.WebhookEventId;
 import trustAndSafety.domain.vo.ProviderReference;
+import trustAndSafety.infrastructure.controller.command.ProcessDiditWebhookCommand;
 import trustAndSafety.infrastructure.controller.dto.DiditWebhookRequestDto;
 
 public final class DiditWebhookMapper {
@@ -17,7 +19,7 @@ public final class DiditWebhookMapper {
                     "Declined",
                     "In Review");
 
-    public Optional<ProcessProviderVerificationResultCommand> toCommand(
+    public Optional<ProcessDiditWebhookCommand> toCommand(
             DiditWebhookRequestDto request) {
 
         if (!STATUS_UPDATED.equals(request.webhookType())) {
@@ -29,7 +31,8 @@ public final class DiditWebhookMapper {
         }
 
         return Optional.of(
-                new ProcessProviderVerificationResultCommand(
+                new ProcessDiditWebhookCommand(
+                        WebhookEventId.of(request.eventId()),
                         ProviderReference.of(request.sessionId())));
     }
 }

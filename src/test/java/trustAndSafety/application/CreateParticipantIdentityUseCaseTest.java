@@ -16,7 +16,7 @@ import trustAndSafety.domain.vo.FullName;
 import trustAndSafety.domain.vo.Nationality;
 import trustAndSafety.domain.vo.ParticipantId;
 import trustAndSafety.domain.vo.ParticipantIdentityId;
-import trustAndSafety.infrastructure.InMemoryParticipantIdentityRepository;
+import trustAndSafety.infrastructure.inMemory.InMemoryParticipantIdentityRepository;
 import shared.infrastructure.adapter.FakeIdGenerator;
 
 public class CreateParticipantIdentityUseCaseTest {
