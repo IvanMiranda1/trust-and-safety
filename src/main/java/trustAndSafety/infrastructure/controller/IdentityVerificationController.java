@@ -14,7 +14,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import trustAndSafety.application.command.StartIdentityVerificationCommand;
 import trustAndSafety.application.provider.StartIdentityVerificationResponse;
 import trustAndSafety.application.useCase.ProcessDiditWebhookUseCase;
-import trustAndSafety.application.useCase.ProcessProviderVerificationResultUseCase;
 import trustAndSafety.application.useCase.StartIdentityVerificationUseCase;
 import trustAndSafety.infrastructure.controller.dto.DiditWebhookRequestDto;
 import trustAndSafety.infrastructure.controller.dto.StartIdentityVerificationRequestDto;

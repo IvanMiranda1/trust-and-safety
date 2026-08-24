@@ -7,7 +7,6 @@ import trustAndSafety.infrastructure.controller.command.ProcessDiditWebhookComma
 public class ProcessDiditWebhookUseCase {
 
     private final WebhookInbox webhookInbox;
-
     private final ProcessProviderVerificationResultUseCase
             processProviderVerificationResultUseCase;
 

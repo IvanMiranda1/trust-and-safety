@@ -9,8 +9,10 @@ import shared.domain.ports.IdGenerator;
 import trustAndSafety.application.eventHandlers.CreateParticipantIdentityOnVerificationApprovedHandler;
 import trustAndSafety.application.eventHandlers.UpgradeTrustLevelOnVerificationApprovedHandler;
 import trustAndSafety.application.ports.out.IdentityVerificationProvider;
+import trustAndSafety.application.ports.out.WebhookInbox;
 import trustAndSafety.application.useCase.CreateParticipantIdentityUseCase;
 import trustAndSafety.application.useCase.InitializeParticipantTrustUseCase;
+import trustAndSafety.application.useCase.ProcessDiditWebhookUseCase;
 import trustAndSafety.application.useCase.ProcessProviderVerificationResultUseCase;
 import trustAndSafety.application.useCase.StartIdentityVerificationUseCase;
 import trustAndSafety.application.useCase.UpgradeTrustLevelUseCase;
@@ -69,6 +71,16 @@ public class ApplicationConfiguration {
                 idGenerator,
                 identityVerificationProvider,
                 eventBus);
+    }
+
+    @Bean
+    ProcessDiditWebhookUseCase processDiditWebhookUseCase(
+            WebhookInbox webhookInbox,
+            ProcessProviderVerificationResultUseCase processProviderVerificationResultUseCase) {
+
+        return new ProcessDiditWebhookUseCase(
+                webhookInbox,
+                processProviderVerificationResultUseCase);
     }
 
     // Handlers
