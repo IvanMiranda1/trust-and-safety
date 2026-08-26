@@ -65,6 +65,12 @@ public class ProcessProviderVerificationResultUseCase {
                         case IN_REVIEW -> verification.markInReview(
                                         result.rejectionReasons());
 
+                        case EXPIRED -> {
+                                // Provider expiration does not directly transition the aggregate.
+                                // Verification expiration is handled by the domain expiration policy.
+                                return;
+                        }
+                        
                         default -> {
                                 return;
                         }

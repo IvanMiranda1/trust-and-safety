@@ -131,6 +131,15 @@ public class IdentityVerification extends AggregateRoot {
         this.status = VerificationStatus.APPROVED;
         this.updatedAt = Instant.now();
 
+        /*
+         * IdentityVerification is responsible only for the verification lifecycle.
+         *
+         * Verified identity data is intentionally not stored in this aggregate.
+         * Instead(por lo tanto), it is carried by IdentityVerificationApproved so another
+         * component can create or update the participant's identity.
+         * 
+         * This keeps(mantiene) verification state separate from participant identity data.
+         */
         registerEvent(
                 new IdentityVerificationApproved(
                         id,
