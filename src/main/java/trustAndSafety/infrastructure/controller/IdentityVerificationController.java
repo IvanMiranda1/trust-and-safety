@@ -81,6 +81,13 @@ public class IdentityVerificationController {
                 .toCommand(request)
                 .ifPresent(
                         processDiditWebhookUseCase::execute);
+        /**
+         * In-memory implementation intended to provide atomic webhook acquisition
+         * and duplicate protection within a single application instance.
+         *
+         * It does not provide durable storage or recovery for events that remain
+         * in PROCESSING after an application or processing failure.
+         */
     }
 
 }

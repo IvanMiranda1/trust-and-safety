@@ -30,10 +30,6 @@ public class DiditConfiguration {
 
             DiditProperties properties) {
 
-        System.out.println("apikey: " + properties.apiKey());
-        System.out.println(properties.workflowId());
-        System.out.println(properties.webhookSecret());
-
         return new HttpDiditApiClient(
 
                 httpClient,

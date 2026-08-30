@@ -66,8 +66,12 @@ public class ProcessProviderVerificationResultUseCase {
                                         result.rejectionReasons());
 
                         case EXPIRED -> {
-                                // Provider expiration does not directly transition the aggregate.
-                                // Verification expiration is handled by the domain expiration policy.
+                                // A provider-reported expiration does not directly define the
+                                // lifecycle of the internal aggregate.
+                                //
+                                // IdentityVerification expiration is a domain concern and may be
+                                // triggered by an expiration policy, another module, or a future
+                                // provider integration.
                                 return;
                         }
                         

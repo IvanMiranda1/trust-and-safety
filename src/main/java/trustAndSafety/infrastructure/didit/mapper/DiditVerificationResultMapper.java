@@ -23,8 +23,10 @@ public final class DiditVerificationResultMapper {
     public ProviderVerificationResult toProviderResult(
             DiditDecisionResponse response) {
 
-        List<DiditIdentityVerification> identityVerifications =
-        Optional.ofNullable(response.idVerifications())
+        // An identity verification is required to build the internal
+        // verification result. Other Didit verification collections are
+        // optional and are only inspected for warnings.
+        List<DiditIdentityVerification> identityVerifications = Optional.ofNullable(response.idVerifications())
                 .orElse(List.of());
 
         DiditIdentityVerification identityVerification = identityVerifications.stream()
@@ -68,13 +70,13 @@ public final class DiditVerificationResultMapper {
     }
 
     private Nationality mapNationality(
-            String issuingState) {
+            String nationality) {
 
-        if (issuingState == null) {
+        if (nationality == null) {
             return null;
         }
 
-        return Nationality.of(issuingState);
+        return Nationality.of(nationality);
     }
 
     private DocumentType mapDocumentType(
@@ -125,7 +127,6 @@ public final class DiditVerificationResultMapper {
             DiditVerificationWarning warning) {
 
         return switch (warning.risk()) {
-
             case "DOCUMENT_EXPIRED" ->
                 RejectionReason.DOCUMENT_EXPIRED;
 
@@ -140,7 +141,8 @@ public final class DiditVerificationResultMapper {
     private List<RejectionReason> mapRejectionReasons(
             DiditDecisionResponse response) {
 
-        
+        List<DiditIdentityVerification> identityVerifications = Optional.ofNullable(response.idVerifications())
+                .orElse(List.of());
 
         List<DiditFaceMatch> faceMatches = Optional.ofNullable(response.faceMatches())
                 .orElse(List.of());
@@ -148,17 +150,20 @@ public final class DiditVerificationResultMapper {
         List<DiditLivenessCheck> livenessChecks = Optional.ofNullable(response.livenessChecks())
                 .orElse(List.of());
 
-        Stream<DiditVerificationWarning> identityWarnings = response.idVerifications()
-                .stream()
-                .flatMap(verification -> verification.warnings().stream());
+        Stream<DiditVerificationWarning> identityWarnings = identityVerifications.stream()
+                .flatMap(verification -> Optional.ofNullable(verification.warnings())
+                        .orElse(List.of())
+                        .stream());
 
-        Stream<DiditVerificationWarning> faceMatchWarnings = faceMatches
-                .stream()
-                .flatMap(faceMatch -> faceMatch.warnings().stream());
+        Stream<DiditVerificationWarning> faceMatchWarnings = faceMatches.stream()
+                .flatMap(faceMatch -> Optional.ofNullable(faceMatch.warnings())
+                        .orElse(List.of())
+                        .stream());
 
-        Stream<DiditVerificationWarning> livenessWarnings = livenessChecks
-                .stream()
-                .flatMap(livenessCheck -> livenessCheck.warnings().stream());
+        Stream<DiditVerificationWarning> livenessWarnings = livenessChecks.stream()
+                .flatMap(livenessCheck -> Optional.ofNullable(livenessCheck.warnings())
+                        .orElse(List.of())
+                        .stream());
 
         return Stream.of(
                 identityWarnings,
@@ -168,5 +173,13 @@ public final class DiditVerificationResultMapper {
                 .map(this::mapRejectionReason)
                 .distinct()
                 .toList();
+    }
+
+    private Stream<DiditVerificationWarning> warningsOf(
+            List<DiditVerificationWarning> warnings) {
+
+        return Optional.ofNullable(warnings)
+                .orElse(List.of())
+                .stream();
     }
 }

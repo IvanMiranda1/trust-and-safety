@@ -36,7 +36,16 @@ public final class HmacDiditWebhookSignatureVerifier
             String signature) {
 
         // timestamp
-        long receivedTimestamp = Long.parseLong(timestamp);
+        long receivedTimestamp;
+        try {
+            receivedTimestamp = Long.parseLong(timestamp);
+
+            // validar...
+        } catch (NumberFormatException e) {
+            throw new InvalidWebhookSignatureException(
+                    "Invalid webhook timestamp");
+        }
+        
         long now = clock.now().getEpochSecond();
 
         if (Math.abs(now - receivedTimestamp) > MAX_TIMESTAMP_AGE_SECONDS) {
@@ -59,9 +68,6 @@ public final class HmacDiditWebhookSignatureVerifier
 
             // parse to hexadecimal
             String expectedSignature = HexFormat.of().formatHex(hash);
-
-            System.out.println("Expected: " + expectedSignature);
-            System.out.println("Received: " + signature);
 
             // Comparacion segura
             if (!MessageDigest.isEqual(
